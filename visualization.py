@@ -23,13 +23,25 @@ import seaborn as sns
 import data_processing as dp
 
 # ---------------------------------------------------------------- 全局样式
-plt.rcParams["font.sans-serif"] = [
+# 说明：先把 seaborn 主题应用好，再设置字体，否则 rcParams 会被主题覆盖。
+# 另外不能把字体写死成某一个（例如 PingFang SC）：部署到 Linux 服务器时没有这个字体，
+# matplotlib 找不到就不会回退，图表里的中文会变成方块。
+# 这里根据当前环境“实际装了哪些中文字体”动态选择，macOS 用苹方，服务器用文泉驿。
+from matplotlib import font_manager as _font_manager
+
+_FONT_CANDIDATES = [
     "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Arial Unicode MS",
-    "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei",
+    "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC",
+    "Source Han Sans SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei",
 ]
+_installed_fonts = {f.name for f in _font_manager.fontManager.ttflist}
+_CHINESE_FONTS = [name for name in _FONT_CANDIDATES if name in _installed_fonts]
+
+sns.set_theme(style="whitegrid")
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["font.sans-serif"] = _CHINESE_FONTS + ["DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 110
-sns.set_theme(style="whitegrid", font=plt.rcParams["font.sans-serif"][0])
 
 PRIMARY = "#2E6FBA"
 SECONDARY = "#E8833A"
